@@ -1,0 +1,14 @@
+datasets/
+*.pt
+*.pth
+*.npy
+*.npz
+__pycache__/
+.ipynb_checkpoints/
+results/cache/
+.venv/
+*.pyc
+*.zip
+*.xlsx
+*.dcm
+*.Dcm
