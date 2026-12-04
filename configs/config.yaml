@@ -1,0 +1,38 @@
+# Single source of truth for every seed, path and hyperparameter.
+# Load it with src/config.py:load_config(). Do not hard-code these numbers elsewhere.
+
+seed: 2026
+
+paths:
+  root: .
+  dicom_index: datasets/LUMOS/image_index.csv
+  patients: datasets/LUMOS/clinical/patients.csv
+  processed_dir: datasets/LUMOS/processed
+  manifests: manifests
+  results: results
+  cache: results/cache
+
+preprocess:
+  image_size: 224          # square side in pixels
+  window_low_pct: 0.5      # percentile clipping for contrast windowing
+  window_high_pct: 99.5
+
+split:
+  reference_fraction: 0.5  # share of patients in the reference pool
+  stratify_on: label
+
+model:
+  arch: resnet18
+  num_classes: 3
+  pretrained: true         # ImageNet weights (cached locally)
+  frozen_epochs: 3
+  finetune_epochs: 10
+  lr: 1.0e-4
+  batch_size: 32
+  weight_decay: 1.0e-4
+  val_fraction: 0.15       # validation split taken INSIDE the reference pool
+
+shifts:
+  batch_sizes: [10, 20, 50, 100, 200]
+  draws: 200               # random batches per condition in the baseline sweep
+  fpr_target: 0.05
