@@ -1,0 +1,30 @@
+== 1. Class counts
+patients per class: {'Normal': 289, 'Osteopenia': 291, 'Osteoporosis': 223}  (total 803)
+images per class:   {'Normal': 564, 'Osteopenia': 559, 'Osteoporosis': 413}  (total 1536)
+
+== 2. Sex, age and BMI by class
+gender        Female  Male
+label                     
+Normal           188   101
+Osteopenia       254    37
+Osteoporosis     206    17
+               age                 BMI                 
+              mean   std min max  mean  std   min   max
+label                                                  
+Normal        61.0  14.1  14  90  24.4  3.7  14.9  38.5
+Osteopenia    64.5  11.1  14  93  23.5  4.0  12.4  50.6
+Osteoporosis  66.7  10.9  30  88  22.1  3.2  14.1  31.5
+
+== 3. Views and images per patient
+view_position tagged: 197 of 1536
+resolved view counts: {'AP': 762, 'lateral': 759, 'unknown': 15}
+images per patient: {1: 1, 2: 752, 3: 1, 4: 7}
+patients with images: 761 of 803
+
+== 4. Missing values (patients, non-DXA columns)
+age       0
+gender    0
+height    0
+weight    0
+BMI       0
+label     0
