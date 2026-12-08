@@ -10,7 +10,6 @@ Training is in two phases, as the plan says:
 
 The pretrained weights come from the local torch cache, so no internet is needed.
 """
-import glob
 import os
 
 import numpy as np
@@ -20,19 +19,31 @@ import torchvision
 
 IMAGENET_MEAN = 0.449  # for grayscale repeated to 3 channels, a single mean and std is fine
 IMAGENET_STD = 0.226
-RESNET18_CACHE_GLOB = os.path.expanduser("~/.cache/torch/hub/checkpoints/resnet18-*.pth")
+# Cached ImageNet weights (torchvision IMAGENET1K_V1 files, in the local torch cache).
+BACKBONE_WEIGHTS = {
+    "resnet18": "resnet18-f37072fd.pth",
+    "resnet34": "resnet34-b627a593.pth",
+    "resnet50": "resnet50-0676ba61.pth",
+}
 
 
-def load_resnet18(num_classes=3, pretrained=True):
-    model = torchvision.models.resnet18(weights=None)
+def load_backbone(arch="resnet18", num_classes=3, pretrained=True):
+    """ImageNet-pretrained torchvision backbone with a new last layer for num_classes."""
+    if arch not in BACKBONE_WEIGHTS:
+        raise ValueError(f"unknown arch {arch!r}; choose from {sorted(BACKBONE_WEIGHTS)}")
+    model = getattr(torchvision.models, arch)(weights=None)
     if pretrained:
-        matches = glob.glob(RESNET18_CACHE_GLOB)
-        if not matches:
-            raise FileNotFoundError("no cached resnet18 weights found; expected " + RESNET18_CACHE_GLOB)
-        state = torch.load(matches[0], map_location="cpu", weights_only=True)
+        path = os.path.join(os.path.expanduser("~/.cache/torch/hub/checkpoints"), BACKBONE_WEIGHTS[arch])
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"cached {arch} weights not found: {path}")
+        state = torch.load(path, map_location="cpu", weights_only=True)
         model.load_state_dict(state)
     model.fc = nn.Linear(model.fc.in_features, num_classes)
     return model
+
+
+def load_resnet18(num_classes=3, pretrained=True):
+    return load_backbone("resnet18", num_classes, pretrained)
 
 
 def to_input(batch_np):

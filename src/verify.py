@@ -25,15 +25,22 @@ import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
 from src.config import load_config  # noqa: E402
-from src.model import embed, load_resnet18  # noqa: E402
+from src.model import embed, load_backbone  # noqa: E402
 
 CLASS_NAMES = ["Normal", "Osteopenia", "Osteoporosis"]
+
+
+def _sqdist(a, b):
+    """Pairwise squared Euclidean distances via ||a||^2 + ||b||^2 - 2 a.b (no big 3-D tensor)."""
+    aa = (a * a).sum(1)[:, None]
+    bb = (b * b).sum(1)[None, :]
+    return np.maximum(aa + bb - 2 * a @ b.T, 0.0)
 
 
 def rbf_mmd2(x, y, sigma=None):
     """Unbiased MMD^2 with an RBF kernel and the median heuristic bandwidth."""
     z = np.vstack([x, y])
-    d2 = ((z[:, None, :] - z[None, :, :]) ** 2).sum(-1)
+    d2 = _sqdist(z, z)
     if sigma is None:
         sigma = np.sqrt(np.median(d2[d2 > 0]) / 2)
     k = np.exp(-d2 / (2 * sigma ** 2))
@@ -61,7 +68,7 @@ def mmd_permutation_p(x, y, rng, n_perm=200):
 
 
 def load_model(cfg):
-    model = load_resnet18(num_classes=3, pretrained=False)
+    model = load_backbone(cfg["model"]["arch"], num_classes=3, pretrained=False)
     model.load_state_dict(torch.load(os.path.join(cfg["paths"]["cache"], "baseline.pt"),
                                      map_location="cpu", weights_only=True))
     return model

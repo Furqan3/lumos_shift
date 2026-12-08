@@ -16,7 +16,7 @@ Metrics (plan Part E):
   severity    Spearman between the score and the true severity level, within family
   accuracy    Pearson correlation between the score and the classifier accuracy drop
 
-Run:  python3 -I src/evaluate_detector.py [--draws 10]
+Run:  python3 -I src/evaluate_detector.py [--draws 5] [--null-draws 100]
 Writes: results/detector_batches.csv, results/detector_metrics.csv
 """
 import argparse
@@ -53,7 +53,7 @@ def draw_batch(rng, rows, w, n):
     return rng.choice(rows, size=n, replace=replace, p=p)
 
 
-def main(draws):
+def main(draws, null_draws):
     import torch
     torch.set_num_threads(8)  # embedding speed: 1 thread 25 s, 8 threads 4.6 s per 300 images
     cfg = load_config()
@@ -83,7 +83,7 @@ def main(draws):
             cached = np.load(os.path.join(cfg["paths"]["cache"], f"emb_{family}_{sev}.npz"))
             probs_for_manifest = cached["probs"]
         for n in SIZES:
-            for d in range(draws):
+            for d in range(null_draws if name == "none" else draws):
                 ref = images[rng.choice(train_rows, size=200, replace=False)]
                 idx_in_sub = draw_batch(rng, np.arange(len(rows)), w, n)
                 batch_rows = rows[idx_in_sub]
@@ -162,5 +162,7 @@ def compute_metrics(res, emb):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--draws", type=int, default=5)
+    ap.add_argument("--null-draws", type=int, default=5,
+                    help="draws for the no-shift control (the false-alarm check needs many)")
     args = ap.parse_args()
-    main(args.draws)
+    main(args.draws, args.null_draws)

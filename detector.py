@@ -136,12 +136,12 @@ def fit_calibration(model=None):
     """Compute C (from ref_val), the reference class mix (from train) and the reference accuracy (ref_val)."""
     import pandas as pd  # local import: only needed here
     from src.config import load_config
-    from src.model import load_resnet18
+    from src.model import load_backbone
     import torch
 
     cfg = load_config()
     if model is None:
-        model = load_resnet18(num_classes=3, pretrained=False)
+        model = load_backbone(cfg["model"]["arch"], num_classes=3, pretrained=False)
         model.load_state_dict(torch.load(os.path.join(cfg["paths"]["cache"], "baseline.pt"),
                                          map_location="cpu", weights_only=True))
     emb = np.load(os.path.join(cfg["paths"]["cache"], "embeddings.npz"), allow_pickle=True)
@@ -212,7 +212,7 @@ def run_tests(reference, target, model, labelled_target=None):
     return tests
 
 
-def fit_alpha(model=None, n_draws_per_size=20, sizes=(50, 100), quantile=0.05):
+def fit_alpha(model=None, n_draws_per_size=100, sizes=(50, 100), quantile=0.05):
     """Empirical decision threshold from NO-SHIFT batches.
 
     Reference = 200 train images. No-shift batches = images from the held-out ID-val
@@ -226,11 +226,11 @@ def fit_alpha(model=None, n_draws_per_size=20, sizes=(50, 100), quantile=0.05):
     import pandas as pd
     import torch
     from src.config import load_config
-    from src.model import load_resnet18
+    from src.model import load_backbone
 
     cfg = load_config()
     if model is None:
-        model = load_resnet18(num_classes=3, pretrained=False)
+        model = load_backbone(cfg["model"]["arch"], num_classes=3, pretrained=False)
         model.load_state_dict(torch.load(os.path.join(cfg["paths"]["cache"], "baseline.pt"),
                                          map_location="cpu", weights_only=True))
     images = np.load(os.path.join(cfg["paths"]["processed_dir"], "images_224.npy"))

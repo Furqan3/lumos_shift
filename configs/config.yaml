@@ -22,7 +22,7 @@ split:
   stratify_on: label
 
 model:
-  arch: resnet18
+  arch: resnet50
   num_classes: 3
   pretrained: true         # ImageNet weights (cached locally)
   frozen_epochs: 3

@@ -12,3 +12,6 @@ results/cache/
 *.xlsx
 *.dcm
 *.Dcm
+report/*.aux
+report/*.log
+report/*.out

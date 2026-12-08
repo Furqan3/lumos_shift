@@ -15,7 +15,8 @@ needs = pytest.mark.skipif(not os.path.exists(EMB), reason="run src/train_baseli
 def test_embedding_shapes_match_images():
     d = np.load(EMB, allow_pickle=True)
     n = len(d["codes"])
-    assert d["features"].shape == (n, 512)
+    feat_dim = 2048 if CFG["model"]["arch"] == "resnet50" else 512  # ResNet-50 vs ResNet-18/34
+    assert d["features"].shape == (n, feat_dim)
     assert d["probs"].shape == (n, 3)
 
 

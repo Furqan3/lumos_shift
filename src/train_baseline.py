@@ -6,13 +6,14 @@ Uses only the base split. The classifier sees ref_train for learning and
 ref_val for early stopping. ref_test is held out and reported at the end.
 Target-pool images are never touched here.
 
-Run:  python3 -I src/train_baseline.py
+Run:  python3 -I src/train_baseline.py [--arch resnet50]
 Writes:
-  results/cache/baseline.pt            (ignored by git)
-  results/cache/embeddings.npz         (ignored by git; features, probs, ids, roles)
-  results/baseline_report.txt          (accuracy, confusion matrix)
+  results/cache/candidates/<arch>_s<seed>/baseline.pt     (ignored by git)
+  results/cache/candidates/<arch>_s<seed>/embeddings.npz  (ignored by git; features, probs, ids, roles)
+  results/candidates/<arch>_s<seed>_report.txt            (accuracy, confusion matrix)
   results/figures/baseline_confusion.png
 """
+import argparse
 import os
 import sys
 import time
@@ -30,7 +31,7 @@ import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
 from src.config import load_config  # noqa: E402
-from src.model import embed, load_resnet18, train  # noqa: E402
+from src.model import embed, load_backbone, train  # noqa: E402
 
 CLASS_NAMES = ["Normal", "Osteopenia", "Osteoporosis"]
 LABEL_TO_CODE = {name: i for i, name in enumerate(CLASS_NAMES)}
@@ -46,13 +47,19 @@ def load_data(cfg):
     return images, index
 
 
-def main():
+def main(arch=None, seed=None):
     cfg = load_config()
-    seed = cfg["seed"]
+    arch = arch or cfg["model"]["arch"]
+    seed = cfg["seed"] if seed is None else seed
     torch.set_num_threads(os.cpu_count())
     images, index = load_data(cfg)
-    cache = cfg["paths"]["cache"]
+    # every architecture gets its own folder, so candidates never overwrite each other.
+    # the chosen one is copied to the canonical paths that the later steps read.
+    tag = f"{arch}_s{seed}"  # one folder per (architecture, seed)
+    cache = os.path.join(cfg["paths"]["cache"], "candidates", tag)
     os.makedirs(cache, exist_ok=True)
+    report_dir = os.path.join(cfg["paths"]["results"], "candidates")
+    os.makedirs(report_dir, exist_ok=True)
     report = []
 
     def log(msg):
@@ -65,7 +72,8 @@ def main():
     log(f"images: train {train_mask.sum()}, val {val_mask.sum()}, test {test_mask.sum()} "
         f"(target pool {(index.pool == 'target').sum()} not used here)")
 
-    model = load_resnet18(num_classes=3, pretrained=cfg["model"]["pretrained"])
+    log(f"architecture: {arch}")
+    model = load_backbone(arch, num_classes=3, pretrained=cfg["model"]["pretrained"])
     t0 = time.time()
     model = train(
         model,
@@ -129,9 +137,13 @@ def main():
     fig.savefig(os.path.join(cfg["paths"]["results"], "figures", "baseline_confusion.png"), dpi=110)
     plt.close(fig)
 
-    with open(os.path.join(cfg["paths"]["results"], "baseline_report.txt"), "w") as f:
+    with open(os.path.join(report_dir, f"{tag}_report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--arch", default=None, help="resnet18 | resnet34 | resnet50 (default: config)")
+    ap.add_argument("--seed", type=int, default=None, help="training seed (default: config)")
+    a = ap.parse_args()
+    main(a.arch, a.seed)
