@@ -1,0 +1,30 @@
+,mean,std
+FPR n=50,0.003,0.007
+AUROC acquisition n=50,1.0,0.0
+TPR acquisition n=50,1.0,0.0
+AUROC view n=50,0.983,0.009
+TPR view n=50,0.689,0.075
+AUROC prior n=50,0.765,0.095
+TPR prior n=50,0.111,0.079
+AUROC concept n=50,0.673,0.11
+TPR concept n=50,0.011,0.025
+AUROC spurious n=50,1.0,0.0
+TPR spurious n=50,1.0,0.0
+FPR n=100,0.007,0.009
+AUROC acquisition n=100,1.0,0.0
+TPR acquisition n=100,1.0,0.0
+AUROC view n=100,0.985,0.025
+TPR view n=100,0.933,0.061
+AUROC prior n=100,0.85,0.063
+TPR prior n=100,0.322,0.072
+AUROC concept n=100,0.742,0.097
+TPR concept n=100,0.067,0.046
+AUROC spurious n=100,1.0,0.0
+TPR spurious n=100,1.0,0.0
+macro-F1 shift type,0.457,0.006
+Spearman severity acquisition,0.814,0.026
+Spearman severity view,0.666,0.066
+Spearman severity prior,0.314,0.065
+Spearman severity concept,0.063,0.227
+Spearman severity spurious,,
+"corr(score, accuracy drop)",0.21,0.022

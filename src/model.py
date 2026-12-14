@@ -24,7 +24,23 @@ BACKBONE_WEIGHTS = {
     "resnet18": "resnet18-f37072fd.pth",
     "resnet34": "resnet34-b627a593.pth",
     "resnet50": "resnet50-0676ba61.pth",
+    "efficientnet_b4": "efficientnet_b4_rwightman-23ab8bcd.pth",
 }
+
+
+def get_head(model):
+    """The final Linear layer: `fc` for ResNets, the last item of `classifier` for EfficientNet."""
+    return model.fc if hasattr(model, "fc") else model.classifier[-1]
+
+
+def set_head(model, num_classes):
+    """Replace the final Linear layer with a new one for num_classes (keeps any dropout before it)."""
+    head = get_head(model)
+    new = nn.Linear(head.in_features, num_classes)
+    if hasattr(model, "fc"):
+        model.fc = new
+    else:
+        model.classifier[-1] = new
 
 
 def load_backbone(arch="resnet18", num_classes=3, pretrained=True):
@@ -38,7 +54,7 @@ def load_backbone(arch="resnet18", num_classes=3, pretrained=True):
             raise FileNotFoundError(f"cached {arch} weights not found: {path}")
         state = torch.load(path, map_location="cpu", weights_only=True)
         model.load_state_dict(state)
-    model.fc = nn.Linear(model.fc.in_features, num_classes)
+    set_head(model, num_classes)
     return model
 
 
@@ -125,9 +141,9 @@ def train(model, images, labels, val_images, val_labels, cfg, seed, log=print):
     # phase 1: only the new last layer learns
     for p in model.parameters():
         p.requires_grad = False
-    for p in model.fc.parameters():
+    for p in get_head(model).parameters():
         p.requires_grad = True
-    opt = torch.optim.Adam(model.fc.parameters(), lr=mc["lr"] * 10, weight_decay=mc["weight_decay"])
+    opt = torch.optim.Adam(get_head(model).parameters(), lr=mc["lr"] * 10, weight_decay=mc["weight_decay"])
     for epoch in range(mc["frozen_epochs"]):
         loss, acc = run_epoch(opt, True)
         val = evaluate()
@@ -165,5 +181,5 @@ def embed(model, images, batch_size=64):
             x = to_input(images[start:start + batch_size])
             f = body(x).flatten(1)
             feats.append(f.numpy())
-            probs.append(torch.softmax(model.fc(f), dim=1).numpy())
+            probs.append(torch.softmax(get_head(model)(f), dim=1).numpy())
     return np.concatenate(feats), np.concatenate(probs)

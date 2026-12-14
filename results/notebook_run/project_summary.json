@@ -1,0 +1,556 @@
+{
+  "classifier": {
+    "best_val_acc": 0.61,
+    "id_test_acc": 0.508,
+    "chance": 0.333,
+    "majority_class": 0.367
+  },
+  "detector": {
+    "alpha": 0.008,
+    "fresh_no_shift_FPR": 0.0,
+    "FPR_target": 0.05,
+    "repetitions": 5
+  },
+  "baselines_n100_detection": [
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 1,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 2,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 3,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "concept",
+      "severity": 1,
+      "detection_rate": 0.14,
+      "AUROC_vs_null": 0.535,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "concept",
+      "severity": 2,
+      "detection_rate": 0.08,
+      "AUROC_vs_null": 0.525,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "concept",
+      "severity": 3,
+      "detection_rate": 0.09,
+      "AUROC_vs_null": 0.545,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "prior",
+      "severity": 1,
+      "detection_rate": 0.11,
+      "AUROC_vs_null": 0.605,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "prior",
+      "severity": 2,
+      "detection_rate": 0.2,
+      "AUROC_vs_null": 0.717,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "prior",
+      "severity": 3,
+      "detection_rate": 0.38,
+      "AUROC_vs_null": 0.822,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "spurious",
+      "severity": 1,
+      "detection_rate": 0.07,
+      "AUROC_vs_null": 0.547,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "spurious",
+      "severity": 2,
+      "detection_rate": 0.1,
+      "AUROC_vs_null": 0.55,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "spurious",
+      "severity": 3,
+      "detection_rate": 0.06,
+      "AUROC_vs_null": 0.56,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "view",
+      "severity": 1,
+      "detection_rate": 0.2,
+      "AUROC_vs_null": 0.703,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "view",
+      "severity": 2,
+      "detection_rate": 0.08,
+      "AUROC_vs_null": 0.572,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSD",
+      "n": 100,
+      "family": "view",
+      "severity": 3,
+      "detection_rate": 0.1,
+      "AUROC_vs_null": 0.638,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 1,
+      "detection_rate": 0.87,
+      "AUROC_vs_null": 0.966,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 2,
+      "detection_rate": 0.02,
+      "AUROC_vs_null": 0.539,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 3,
+      "detection_rate": 0.99,
+      "AUROC_vs_null": 0.998,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "concept",
+      "severity": 1,
+      "detection_rate": 0.0,
+      "AUROC_vs_null": 0.27,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "concept",
+      "severity": 2,
+      "detection_rate": 0.0,
+      "AUROC_vs_null": 0.25,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "concept",
+      "severity": 3,
+      "detection_rate": 0.01,
+      "AUROC_vs_null": 0.326,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "prior",
+      "severity": 1,
+      "detection_rate": 0.01,
+      "AUROC_vs_null": 0.31,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "prior",
+      "severity": 2,
+      "detection_rate": 0.06,
+      "AUROC_vs_null": 0.454,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "prior",
+      "severity": 3,
+      "detection_rate": 0.16,
+      "AUROC_vs_null": 0.641,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "spurious",
+      "severity": 1,
+      "detection_rate": 0.0,
+      "AUROC_vs_null": 0.211,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "spurious",
+      "severity": 2,
+      "detection_rate": 0.0,
+      "AUROC_vs_null": 0.197,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "spurious",
+      "severity": 3,
+      "detection_rate": 0.01,
+      "AUROC_vs_null": 0.221,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "view",
+      "severity": 1,
+      "detection_rate": 0.02,
+      "AUROC_vs_null": 0.278,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "view",
+      "severity": 2,
+      "detection_rate": 0.0,
+      "AUROC_vs_null": 0.394,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "BBSE",
+      "n": 100,
+      "family": "view",
+      "severity": 3,
+      "detection_rate": 0.04,
+      "AUROC_vs_null": 0.503,
+      "null_FPR": 0.04
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 1,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 2,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 3,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "concept",
+      "severity": 1,
+      "detection_rate": 0.03,
+      "AUROC_vs_null": 0.461,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "concept",
+      "severity": 2,
+      "detection_rate": 0.03,
+      "AUROC_vs_null": 0.453,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "concept",
+      "severity": 3,
+      "detection_rate": 0.04,
+      "AUROC_vs_null": 0.486,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "prior",
+      "severity": 1,
+      "detection_rate": 0.03,
+      "AUROC_vs_null": 0.476,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "prior",
+      "severity": 2,
+      "detection_rate": 0.09,
+      "AUROC_vs_null": 0.483,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "prior",
+      "severity": 3,
+      "detection_rate": 0.1,
+      "AUROC_vs_null": 0.602,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "spurious",
+      "severity": 1,
+      "detection_rate": 0.05,
+      "AUROC_vs_null": 0.479,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "spurious",
+      "severity": 2,
+      "detection_rate": 0.05,
+      "AUROC_vs_null": 0.534,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "spurious",
+      "severity": 3,
+      "detection_rate": 0.06,
+      "AUROC_vs_null": 0.512,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "view",
+      "severity": 1,
+      "detection_rate": 0.62,
+      "AUROC_vs_null": 0.902,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "view",
+      "severity": 2,
+      "detection_rate": 0.36,
+      "AUROC_vs_null": 0.766,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "CLF2ST",
+      "n": 100,
+      "family": "view",
+      "severity": 3,
+      "detection_rate": 0.84,
+      "AUROC_vs_null": 0.954,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 1,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 2,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "acquisition",
+      "severity": 3,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "concept",
+      "severity": 1,
+      "detection_rate": 0.03,
+      "AUROC_vs_null": 0.388,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "concept",
+      "severity": 2,
+      "detection_rate": 0.02,
+      "AUROC_vs_null": 0.388,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "concept",
+      "severity": 3,
+      "detection_rate": 0.06,
+      "AUROC_vs_null": 0.426,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "prior",
+      "severity": 1,
+      "detection_rate": 0.06,
+      "AUROC_vs_null": 0.473,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "prior",
+      "severity": 2,
+      "detection_rate": 0.31,
+      "AUROC_vs_null": 0.678,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "prior",
+      "severity": 3,
+      "detection_rate": 0.55,
+      "AUROC_vs_null": 0.854,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "spurious",
+      "severity": 1,
+      "detection_rate": 0.03,
+      "AUROC_vs_null": 0.53,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "spurious",
+      "severity": 2,
+      "detection_rate": 0.13,
+      "AUROC_vs_null": 0.559,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "spurious",
+      "severity": 3,
+      "detection_rate": 0.08,
+      "AUROC_vs_null": 0.569,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "view",
+      "severity": 1,
+      "detection_rate": 0.74,
+      "AUROC_vs_null": 0.944,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "view",
+      "severity": 2,
+      "detection_rate": 0.9,
+      "AUROC_vs_null": 0.974,
+      "null_FPR": 0.05
+    },
+    {
+      "detector": "MMD",
+      "n": 100,
+      "family": "view",
+      "severity": 3,
+      "detection_rate": 1.0,
+      "AUROC_vs_null": 1.0,
+      "null_FPR": 0.05
+    }
+  ]
+}

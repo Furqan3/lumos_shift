@@ -1,0 +1,12 @@
+{
+  "n50": {
+    "draws": 100,
+    "false_alarm_rate": 0.0,
+    "median_p": 0.19801980198019803
+  },
+  "n100": {
+    "draws": 100,
+    "false_alarm_rate": 0.0,
+    "median_p": 0.039603960396039604
+  }
+}

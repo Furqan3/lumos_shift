@@ -1,29 +1,29 @@
 metric,value,detail
-FPR (decision on no-shift batches),0.2,
+FPR (decision on no-shift batches),0.0,
 AUROC n=50,1.0,acquisition
 TPR n=50,1.0,acquisition
-AUROC n=50,0.992,view
-TPR n=50,1.0,view
-AUROC n=50,0.635,prior
-TPR n=50,0.333,prior
-AUROC n=50,0.486,concept
+AUROC n=50,0.973,view
+TPR n=50,0.8,view
+AUROC n=50,0.633,prior
+TPR n=50,0.0,prior
+AUROC n=50,0.707,concept
 TPR n=50,0.133,concept
 AUROC n=50,1.0,spurious
 TPR n=50,1.0,spurious
 AUROC n=100,1.0,acquisition
 TPR n=100,1.0,acquisition
-AUROC n=100,0.995,view
-TPR n=100,1.0,view
-AUROC n=100,0.794,prior
-TPR n=100,0.867,prior
-AUROC n=100,0.555,concept
-TPR n=100,0.467,concept
+AUROC n=100,0.92,view
+TPR n=100,0.8,view
+AUROC n=100,0.653,prior
+TPR n=100,0.0,prior
+AUROC n=100,0.64,concept
+TPR n=100,0.333,concept
 AUROC n=100,1.0,spurious
 TPR n=100,1.0,spurious
-macro-F1 shift type,0.431,all batches
+macro-F1 shift type,0.392,all batches
 Spearman severity,0.843,acquisition
-Spearman severity,0.791,view
-Spearman severity,0.042,prior
-Spearman severity,0.059,concept
+Spearman severity,0.75,view
+Spearman severity,0.121,prior
+Spearman severity,0.469,concept
 Spearman severity,,spurious
-"corr(score, accuracy drop)",0.579,ID-test accuracy 0.530
+"corr(score, accuracy drop)",0.235,ID-test accuracy 0.597
