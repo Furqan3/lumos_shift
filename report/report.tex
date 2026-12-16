@@ -1,6 +1,5 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[margin=2cm]{geometry}
-
 \usepackage{graphicx}
 \setlength{\parskip}{4pt}
 \title{Detecting Distribution Shift in Lumbar X-ray Osteoporosis Classification (LUMOS)}
@@ -11,149 +10,128 @@
 \maketitle
 
 \begin{abstract}
-We built a classifier for lumbar X-rays (Normal, Osteopenia, Osteoporosis; LUMOS data), constructed five families of controlled distribution shift on held-out patients, and measured how well four baseline detectors and our own detector find them. The classifier is a fine-tuned ResNet-50 with 53\% three-class image accuracy on held-out patients (chance 33\%). Acquisition and spurious shifts are detected reliably. View shift is detected at larger batch sizes. Prior shift is detected only at high severity, and concept shift is not detected without labels. Our detector does not meet its own target: on fresh no-shift batches it flags 11\% (batch size 50) and 29\% (batch size 100) against a 5\% target. The shifted-batch results should therefore be read as optimistic. The hidden batches from the instructor were not available, so the final evaluation is a development estimate.
+We trained a ResNet-50 classifier on lumbar X-rays (Normal, Osteopenia, Osteoporosis) from 801 patients, built five families of controlled distribution shift on held-out patients, and measured four baseline detectors and our own detector against them. The classifier reaches 52\% three-class image accuracy on held-out patients (chance 33\%, majority class 37\%). Our detector flags acquisition and spurious shifts reliably and view shift at larger batch sizes. Prior and concept shift are weakly detected. On fresh no-shift batches it flagged none of 200, which is conservative: its threshold is set at the smallest value the permutation tests can reach. The hidden batches from the instructor were not available, so the final evaluation is a development estimate on our own held-out partition.
 \end{abstract}
 
 \section{Data}
-The LUMOS release has 803 patients with DXA measurements and WHO labels from the T-score: 289 Normal, 291 Osteopenia, 223 Osteoporosis. 648 patients (80.7\%) are female. All patients are recorded as Asian. The DXA columns are target leakage, so they are kept in a separate file and never used as model inputs. The label agrees 99.8\% with \texttt{t\_value} but only 82.4\% with the minimum T-score rule from the specification.
+LUMOS contains 803 patients with DXA measurements and labels derived from the T-score: 289 Normal, 291 Osteopenia, 223 Osteoporosis. 648 patients (81\%) are female, and all are recorded as Asian. The DXA columns leak the label, so they are kept in a separate file and never used as inputs. The label agrees 99.8\% with \texttt{t\_value} but only 82\% with the minimum-T-score rule in the specification.
 
-761 patients have at least one X-ray, giving 1,536 DICOM files (AP 762, lateral 759, unknown 15). The specification expects 1,620 images. The zips for patients 741--770 and 781--790 are not in the project, and patients 442 and 600 have empty folders. The view label comes from the DICOM \texttt{ViewPosition} tag for 197 files and from the filename suffix for the remaining 1,339. On the tagged files the suffix rule agrees about 88\% of the time, so view labels are an approximation.
-
-Images are windowed with the DICOM VOI LUT, inverted for MONOCHROME1, clipped at the 0.5th and 99.5th percentiles, and resized to $224\times224$. See the datasheet in \texttt{docs/DATASHEET.md}.
+The project uses 1,616 X-ray DICOMs from 801 patients (AP 802, lateral 799, unknown 15). The specification expects 1,620 images, so 4 are unexplained. Patients 442 and 600 have empty folders in the Zenodo release. The view label comes from the DICOM \texttt{ViewPosition} tag for 207 files and from the filename suffix for the other 1,409. On the tagged files the suffix rule agrees about 88\% of the time, so view labels are approximate. Images are windowed with the DICOM VOI LUT, inverted for MONOCHROME1, clipped at the 0.5th and 99.5th percentiles, and resized to $224\times224$. The full data description is in \texttt{docs/DATASHEET.md}.
 
 \section{Split and classifier}
-Patients are split at the patient level, never the image level. Half of the patients form the reference pool, stratified by label: 267 train, 57 validation and 57 test. The other half form the target pool, split into 190 validation and 190 test patients for the shifted batches.
+Patients are split at the patient level, so all images of one patient stay in one partition. Training uses 561 images, the ID validation set 123 and the ID test set 124. Target batches for the shifts come from a separate patient pool.
 
-The classifier is an ImageNet-pretrained backbone with a new three-class head. Grayscale is repeated to three channels. Training has a frozen phase (3 epochs) and a fine-tuning phase (10 epochs), with Adam, augmentation by small shifts and brightness/contrast jitter, and no flips. The checkpoint with the best validation accuracy is kept. We chose the architecture on validation accuracy, averaged over three seeds (Table~\ref{tab:arch}).
+The classifier is an ImageNet-pretrained ResNet-50 with a new three-class head. Grayscale is repeated to three channels. Training has a frozen phase (3 epochs) and a fine-tuning phase (10 epochs), using Adam, small random shifts and brightness/contrast jitter, and no flips. The checkpoint with the best validation accuracy is kept.
+
+The architecture was chosen on validation accuracy, averaged over three seeds, on the earlier 1,536-image data (Table~\ref{tab:arch}). ResNet-50 scored higher on average, and its lowest seed matched ResNet-18's best. We did not repeat that comparison on the 1,616-image data. EfficientNet-B4 scored 0.439 on one seed, so it was not adopted.
 
 \begin{table}[h]
 \centering
-\caption{Architecture choice. Validation accuracy is the selection rule. Test numbers are shown but were not used.}
+\caption{Architecture choice on the earlier 1,536-image data. Validation accuracy is the selection rule.}
 \label{tab:arch}
-\begin{tabular}{lcccc}
-\hline
-Backbone & Val seeds 2026/27/28 & Val mean & ID-test image (mean) & ID-test patient (seed 2026) \\
-\hline
-ResNet-18 & 0.561 / 0.526 / 0.526 & 0.538 & 0.464 & 0.368 \\
-ResNet-50 & 0.570 / 0.561 / 0.570 & \textbf{0.567} & 0.501 & 0.614 \\
-\hline
-\end{tabular}
-\end{table}
-
-ResNet-50 has the highest mean validation accuracy, and its lowest seed equals ResNet-18's best. Its test accuracy is 53\% at image level for the seed-2026 model. This is far from high: the model is about 16 points better than always predicting Normal (37\%), and the 95\% interval on 115 test images is roughly $\pm 9$ points. Training accuracy reaches 90--99\%, so the model overfits. The label itself comes from DXA values, which bound what an X-ray can predict.
-
-\section{Shift families}
-Each family has three severities. Every shifted manifest keeps the five GOOD partitions (train, ID validation, ID test, OOD validation, OOD test), and the no-shift control draws from the reference pool.
-
-\begin{itemize}
-\item \textbf{Acquisition (covariate):} gamma $1+0.25s$, Gaussian blur $\sigma=0.6s$, noise $0.02s$, JPEG quality $90-20s$ for $s\in\{1,2,3\}$.
-\item \textbf{View (covariate):} lateral share raised to 0.20, 0.80, 0.95 by sampling weights.
-\item \textbf{Prior (label):} osteoporosis share raised to 0.40, 0.50, 0.60 by sampling weights.
-\item \textbf{Concept (P(Y|X)):} osteoporosis cut-off moved so that 5\%, 10\% and 20\% of labels change (realised 5.2\%, 8.9\%, 20.4\%).
-\item \textbf{Spurious:} a $16\times16$ white marker in the top-left corner, with its rate linked to the label (reversed correlation $-0.10$, $-0.43$, $-0.77$).
-\end{itemize}
-
-Shifts were verified against the realised values, not the intended ones (Table~\ref{tab:verify}). The prior shift also changes the sex mix (female 84\% to 89\%) and the age, so it is confounded. We report this rather than remove it.
-
-\begin{table}[h]
-\centering
-\caption{Classifier accuracy on OOD batches (ID-test accuracy 0.530) and MMD test p-values, ResNet-50.}
-\label{tab:verify}
 \begin{tabular}{lccc}
 \hline
-Family & Severity 1 / 2 / 3 accuracy & MMD p (sev 1/2/3) & Notes \\
+Backbone & Val seeds 2026/27/28 & Val mean & Val (best) \\
 \hline
-Acquisition & 0.449 / 0.350 / 0.339 & 0.01 / 0.01 / 0.01 & pixels change \\
-View & 0.479 / 0.463 / 0.459 & 0.01 / 0.01 / 0.01 & \\
-Prior & 0.514 / 0.545 / 0.577 & 0.19 / 0.01 / 0.01 & accuracy rises \\
-Concept & 0.501 / 0.525 / 0.538 & 0.35 / 0.61 / 0.20 & images unchanged \\
-Spurious & 0.470 / 0.475 / 0.478 & 0.10 / 0.16 / 0.04 & \\
+ResNet-18 & 0.561 / 0.526 / 0.526 & 0.538 & 0.561 \\
+ResNet-50 & 0.570 / 0.561 / 0.570 & \textbf{0.567} & 0.570 \\
 \hline
 \end{tabular}
 \end{table}
 
-Prior shift raises accuracy here, because the shifted mix has more Osteoporosis cases, which this model recognises better. Accuracy alone cannot show prior shift.
+On the 1,616-image data, this run reached 0.585 validation and 0.524 test accuracy. Another run of the same notebook reached 0.561 validation and 0.556 test. Training on a GPU is not fully deterministic, so the test accuracy lies between about 0.52 and 0.56. The model is 19 to 22 points above chance (33\%) and 16 to 19 points above the majority class (37\%). Training accuracy reaches 90 to 99\%, so the model overfits, and the DXA-derived label limits what an X-ray can show.
 
-\section{Detectors}
-\textbf{Baselines (Part C).} MMD (RBF, median bandwidth), a classifier two-sample test (CLF2ST), BBSD (Bonferroni-corrected KS on softmax outputs) and BBSE (confusion-matrix inversion). Each is thresholded at the 95th percentile of its no-shift scores, so the false-alarm rate is 5\% by construction on the calibration batches. Table~\ref{tab:base} gives detection rates at $n=100$.
+\section{Shift families}
+Each family has three severities. Acquisition changes the pixels: gamma $1+0.25s$, Gaussian blur $\sigma=0.6s$, noise $0.02s$, and JPEG quality $90-20s$. View, prior and concept change which images are drawn. Spurious adds a $16\times16$ white corner marker whose rate depends on the label. The target partitions come from a separate patient pool, and every manifest keeps the five GOOD partitions.
+
+Table~\ref{tab:verify} shows whether each shift did what it was built to do. Prior shift raises the osteoporosis share from 27\% to 40--60\% of the target batches. Concept shift moves the labels of 5--20\% of images, which lifts the osteoporosis share to 33--47\%. Accuracy falls clearly only under acquisition shift. The other families move it by less than 4 points, in either direction. Prior shift also changes sex and age, so it is confounded, and we report that rather than remove it.
 
 \begin{table}[h]
 \centering
-\caption{Detection rate at $n=100$ (severities 1/2/3), 5\% false-alarm threshold per detector.}
+\caption{Classifier accuracy on shifted target batches (ID-test accuracy 0.524) and realised osteoporosis share. MMD p-values are shown only for pixel-changing shifts.}
+\label{tab:verify}
+\begin{tabular}{lcccc}
+\hline
+Family & Accuracy, sev 1 / 2 / 3 & Osteoporosis share (sev 1/2/3) & MMD p (sev 1/2/3) & Note \\
+\hline
+Acquisition & 0.48 / 0.42 / 0.35 & 0.28 (all) & $<$0.01 (all) & pixels change \\
+View & 0.56 / 0.52 / 0.51 & 0.28 (all) & -- & pixels unchanged \\
+Prior & 0.52 / 0.51 / 0.49 & 0.40 / 0.50 / 0.60 & -- & accuracy rises with class share \\
+Concept & 0.52 / 0.52 / 0.50 & 0.33 / 0.38 / 0.47 & -- & labels move, pixels unchanged \\
+Spurious & 0.54 / 0.54 / 0.54 & 0.28 (all) & $<$0.01 (all) & marker added \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Detectors}
+\textbf{Baselines.} MMD (RBF kernel, median bandwidth), a classifier two-sample test (CLF2ST), BBSD (KS on softmax outputs with Bonferroni correction) and BBSE (confusion-matrix inversion). Each is thresholded at the 95th percentile of its no-shift scores, so the false-alarm rate is 5\% on the calibration batches. Table~\ref{tab:base} gives detection rates at $n=100$.
+
+\begin{table}[h]
+\centering
+\caption{Baseline detection rate at $n=100$ (severities 1/2/3).}
 \label{tab:base}
 \begin{tabular}{lcccc}
 \hline
 Family & BBSD & BBSE & CLF2ST & MMD \\
 \hline
-Acquisition & 0.88 / 1.00 / 1.00 & 0 & 1.00 / 1.00 / 1.00 & 1.00 / 1.00 / 1.00 \\
-View & 0.00 / 0.03 / 0.06 & 0 & 0.44 / 0.28 / 0.78 & 0.74 / 0.84 / 1.00 \\
-Prior & 0.03 / 0.08 / 0.22 & 0 & 0.06 / 0.08 / 0.15 & 0.08 / 0.24 / 0.50 \\
-Concept & 0.00 / 0.00 / 0.00 & 0 & 0.02 / 0.02 / 0.02 & 0.01 / 0.02 / 0.02 \\
-Spurious & 0.00 / 0.00 / 0.00 & 0 & 0.08 / 0.08 / 0.11 & 0.04 / 0.02 / 0.04 \\
+Acquisition & 1.00 / 1.00 / 1.00 & 0.58 / 0.01 / 0.69 & 1.00 / 1.00 / 1.00 & 1.00 / 1.00 / 1.00 \\
+View & 0.07 / 0.15 / 0.22 & 0.10 / 0.01 / 0.01 & 0.59 / 0.37 / 0.88 & 0.62 / 0.97 / 1.00 \\
+Prior & 0.14 / 0.30 / 0.47 & 0.10 / 0.23 / 0.27 & 0.04 / 0.08 / 0.14 & 0.03 / 0.17 / 0.44 \\
+Concept & 0.11 / 0.12 / 0.11 & 0.08 / 0.05 / 0.04 & 0.03 / 0.06 / 0.03 & 0.03 / 0.02 / 0.05 \\
+Spurious & 0.10 / 0.13 / 0.16 & 0.09 / 0.05 / 0.06 & 0.04 / 0.05 / 0.03 & 0.09 / 0.16 / 0.10 \\
 \hline
 \end{tabular}
 \end{table}
 
-BBSE never fires: its confusion matrix comes from 114 validation images, which is too few to invert reliably. MMD is the most sensitive detector for view and prior shifts.
+The baselines' no-shift false-alarm rate is 5\% by construction on the calibration batches. BBSE is erratic: it fires on some acquisition batches at severity 1 and 3 but almost never at severity 2. Its confusion matrix comes from 123 validation images, which is small, and the instability is probably that.
 
-\textbf{Our detector (Part D).} \texttt{detect(reference, target, model, labelled\_target=None)} runs five tests: low-level image statistics (KS, Bonferroni), MMD (permutation), BBSE (bootstrap), a corner-marker test (binomial) and, only when labels are supplied, a classifier-accuracy test (binomial). The shift type is read from which tests fire. A nominal $\alpha=0.05$ was not usable, because its false-alarm rate on no-shift batches was 40--100\%. We therefore set the decision threshold empirically from 200 no-shift batches drawn from ID-validation patients. The threshold is $\alpha^*=0.119$.
+\textbf{Our detector.} \texttt{detect(reference, target, model, labelled\_target=None)} runs up to five tests: low-level image statistics (KS, Bonferroni), MMD (permutation, 2,000 permutations), BBSE (bootstrap), a corner-marker test (binomial) and, only when labels are supplied, a classifier-accuracy test (binomial). The p-values are Bonferroni-corrected, and the batch is flagged when the smallest corrected p-value is at or below the threshold $\alpha$. The shift type is read from which tests fire.
 
-\textbf{False-alarm check.} We then drew 100 fresh no-shift batches per batch size from ID-test patients, which the calibration never used. Table~\ref{tab:fpr} shows the result.
+We set $\alpha$ empirically from 200 no-shift batches drawn from the validation patients. This run gives $\alpha=0.0080$. An earlier run with 500 permutations gave $\alpha=0.0639$, so $\alpha$ moves a lot between runs. Our first design used the nominal 0.05, and on no-shift batches it flagged 40--100\% of them, so the empirical threshold was needed.
 
-\begin{table}[h]
-\centering
-\caption{False-alarm rate of the final detector on fresh no-shift batches (target 5\%).}
-\label{tab:fpr}
-\begin{tabular}{lcc}
-\hline
-Batch size & Flagged (of 100) & Rate \\
-\hline
-50 & 11 & 0.11 \\
-100 & 29 & 0.29 \\
-\hline
-\end{tabular}
-\end{table}
-
-The threshold holds on the calibration batches but not on fresh patients. Our explanation is that the calibration set (ID-validation, about 114 images) is too small, so its batches overlap heavily. The classifier also overfits its training patients, which makes the training-patient reference differ from held-out batches. A 5\% guarantee would need a larger held-out reference, which our data does not provide without re-splitting the patients (see Limitations).
+\textbf{False-alarm check.} We then drew 100 fresh no-shift batches for each batch size from the test patients, which the calibration never used. The detector flagged 0 of 200. This is conservative. With $\alpha=0.008$ the detector needs very small p-values, so it sacrifices power. We do not claim the 5\% target is met with a useful margin.
 
 \section{Development evaluation}
-We evaluated the detector on our OOD-test partition, with 5 draws per condition at batch sizes 50 and 100, and 100 no-shift draws. This partition was viewed during development, so these numbers are \emph{optimistic}.
+Five repetitions with different seeds, batch sizes 50 and 100, and six draws per shifted condition. Mean $\pm$ standard deviation across the repetitions (Table~\ref{tab:eval}). These batches come from our own OOD-test partition, which was viewed during development, so the numbers are optimistic.
 
 \begin{table}[h]
 \centering
-\caption{Development evaluation. False-alarm rate is over all no-shift batches. TPR is at the threshold $\alpha^*$.}
+\caption{Development evaluation of \texttt{detect()}. TPR is at $\alpha=0.008$.}
 \label{tab:eval}
 \begin{tabular}{lcc}
 \hline
 Metric & $n=50$ & $n=100$ \\
 \hline
-False-alarm rate (no-shift) & 0.11 & 0.29 \\
-AUROC acquisition / spurious & 1.00 / 1.00 & 1.00 / 1.00 \\
-AUROC view & 0.99 & 0.99 \\
-AUROC prior & 0.64 & 0.79 \\
-AUROC concept & 0.49 & 0.56 \\
+False-alarm rate (no-shift, 5 reps) & 0.000 $\pm$ 0.000 & 0.003 $\pm$ 0.007 \\
 TPR acquisition / spurious & 1.00 / 1.00 & 1.00 / 1.00 \\
-TPR view & 1.00 & 1.00 \\
-TPR prior & 0.33 & 0.87 \\
-TPR concept & 0.13 & 0.47 \\
+TPR view & 0.63 $\pm$ 0.08 & 0.90 $\pm$ 0.06 \\
+TPR prior & 0.11 $\pm$ 0.07 & 0.27 $\pm$ 0.11 \\
+TPR concept & 0.02 $\pm$ 0.03 & 0.16 $\pm$ 0.07 \\
+AUROC acquisition / spurious & 1.00 / 1.00 & 1.00 / 1.00 \\
+AUROC view & 0.97 $\pm$ 0.02 & 1.00 $\pm$ 0.00 \\
+AUROC prior & 0.77 $\pm$ 0.08 & 0.83 $\pm$ 0.05 \\
+AUROC concept & 0.71 $\pm$ 0.11 & 0.78 $\pm$ 0.11 \\
+MMD fired, view & 0.50 $\pm$ 0.04 & 0.81 $\pm$ 0.05 \\
+MMD fired, prior & 0.10 $\pm$ 0.06 & 0.27 $\pm$ 0.11 \\
 \hline
 \end{tabular}
 \end{table}
 
-Other metrics: macro-F1 over shift types 0.43; Spearman correlation between severity and score 0.84 (acquisition), 0.79 (view), 0.04 (prior), 0.06 (concept); correlation between score and accuracy drop 0.58.
+Macro-F1 over shift type is $0.45 \pm 0.01$. Spearman correlation between severity and score is 0.75 (acquisition), 0.70 (view), 0.28 (prior) and 0.05 (concept). For spurious the score is constant, so the correlation is undefined. The correlation between score and accuracy drop is $0.26 \pm 0.04$.
 
-Two cautions. First, the TPRs are not comparable with the 5\% target, because the detector flags 11--29\% of clean batches. Second, the prior shift's detection at $n=100$ (0.87) is paired with a 29\% false-alarm rate, so it is not evidence of a working detector. Concept shift is not detected without labels, which the spec anticipated, and labelled batches detect it only partly.
+Two findings stand out. First, MMD fires on view shift, so the earlier claim that it could not fire is no longer true at this threshold. Second, the detector is weak on prior and concept shift. Concept shift can only be detected with labels, and labelled batches detect it only partly.
 
 \section{Limitations}
 \begin{itemize}
-\item \textbf{Hidden batches not evaluated.} The instructor's hidden batches are not in the project. Part E is therefore a development estimate, and the threshold was chosen after looking at OOD-test results during development.
-\item \textbf{Detector does not meet its 5\% target.} The fitted threshold holds on calibration batches but not on fresh ones (Table~\ref{tab:fpr}). Reported detection rates are inflated by false alarms.
-\item \textbf{Small data.} 761 patients and 1,536 images, 1,620 expected. Test sets have about 115 images, so differences of a few points are within noise (for example, the choice between ResNet-18 and ResNet-50).
-\item \textbf{Confounds.} The prior shift also changes sex and age. The view labels are approximate (88\% agreement on tagged files). Patient 3 has spinal implants, a possible shortcut.
-\item \textbf{Label.} The label is derived from DXA, and our T-score rule does not reproduce it exactly (82\% agreement).
+\item \textbf{Hidden batches not evaluated.} The instructor's hidden batches are not in the project. Part E is a development estimate, and the threshold was set while the OOD-test results were visible.
+\item \textbf{Threshold instability and conservatism.} $\alpha$ varied from 0.008 to 0.064 between runs. The fresh false-alarm rate of 0 of 200 comes from a conservative threshold, so the detector gives up power for specificity.
+\item \textbf{Classifier variance.} Test accuracy varies by about 4 points between runs of the same notebook. Architecture choice was made on 1,536 images.
+\item \textbf{Small data.} 801 patients with images and about 124 images in each test partition, so differences of a few points are within noise.
+\item \textbf{Confounds and labels.} Prior shift also changes sex and age. View labels are approximate (88\% agreement on tagged files). The label is derived from DXA and does not match the specification's rule exactly (82\%).
+\item \textbf{Dataset gap.} 1,616 images against the expected 1,620; patients 442 and 600 have empty folders.
 \end{itemize}
 
 \section{Reproducibility}
-All seeds are in \texttt{configs/config.yaml}. Scripts run with \texttt{python3 -I}. \texttt{run\_all.sh} rebuilds the pipeline from the zip files. It was not run end to end in one pass for this report, so the results come from the individual steps. Unit tests (\texttt{tests/}) cover the split, preprocessing, the model interface and the detector's pure functions (17 tests in \texttt{test\_detector.py}). The code is committed at the commit named in the hand-in.
+The full project is in \texttt{notebooks/lumos\_project\_lab.ipynb}, with its outputs from the most recent run. It runs from the data bundle on Kaggle or locally, with a GPU, in about 45 minutes. Seeds are fixed, but GPU training is not fully deterministic. Unit tests in \texttt{tests/} cover the split, preprocessing, the model interface and the detector's pure functions.
 
 \end{document}
